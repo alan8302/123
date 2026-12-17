@@ -1,46 +1,34 @@
 # Tiny Tower Defense (Unity)
 
-A small 3D tower-defense prototype built for iOS, Android, and Unity Play Mode.
+A multiplayer tower-defense foundation for Unity, iOS, and Android.
 
-## Online multiplayer
+## Multiplayer
 
-- Unity Lobby + Relay over iOS/Android internet connections
-- Public lobby discovery and join-by-code fallback
-- Ready state stored in Lobby player data
-- Heartbeats every 12 seconds and lobby refresh every 10 seconds
-- Maximum of four connected clients
-- Disconnect and explicit lobby removal
-- Shared `NetworkVariable` state for coins, lives, waves, and victory
-- Mobile touch focus and screen-sleep prevention
+- Lobby and Relay room creation and join-by-code
+- Public lobby discovery
+- Ready state and heartbeats
+- Four-player limit
+- Host-authoritative wave, enemy, tower, and shared economy architecture
+- Mobile touch support and pinch camera zoom
 
-## Lobby setup
+## Build configuration
 
-1. Open Unity 2022.3 LTS or newer and import packages in `Packages/manifest.json`.
-2. Link the project in Unity Dashboard and enable Authentication, Lobby, and Relay.
-3. Enter the project ID in **Project Settings > Services**.
-4. Add `MultiplayerBootstrap`, `MobileControls`, and `NetworkedGameState` to the starting scene.
-5. Add a `NetworkObject` to the same root object as `NetworkedGameState`.
-6. Press Play or build to Android/iOS, create a room, share the Relay code, or join a public lobby.
+In Unity, open **Tower Defense > Configure Android and iOS**. This sets:
 
-Every player can mark Ready, and lobby host clients can disconnect through the online panel. Lobby refreshes do not automatically move Relay hosts or enemies; the scene must start the shared gameplay after room readiness.
+- Android ARM64 and IL2CPP
+- Android minimum API 23
+- iOS iPhone/iPad target and iOS 13 minimum
+- A default application/bundle identifier
 
-## Authoritative network state
+Replace the identifier before publishing and add the project to Unity Dashboard before cloud multiplayer testing.
 
-`NetworkedGameState` provides Server RPCs for wave start, turret purchase, enemy kills, escapes, and wave completion. Runtime gameplay objects should call these RPCs and run spawning/movement only on `IsServer`.
+## Scene integration
 
-This remains an integration foundation rather than a drop-in replacement for the existing local-only gameplay loop.
+1. Open Unity 2022.3 LTS or newer.
+2. Create or open a scene.
+3. Add `NetworkManager`, `UnityTransport`, and `NetworkedTowerDefenseGame` to a scene object.
+4. Add `NetworkObject` to the same `NetworkedTowerDefenseGame` root and spawn it after starting host/client.
+5. Enable Authentication, Lobby, and Relay in Unity Dashboard.
+6. Open the multiplayer room panel, create or join a room, then start waves.
 
-## Mobile builds
-
-- Android: Application Identifier, ARM64, Internet permission, IL2CPP
-- iOS: Bundle Identifier, portrait/landscape orientation, HTTPS Unity service endpoints
-- Test with a host and up to three separate devices
-- Keep devices awake while testing Relay rooms
-
-## Tower-defense setup
-
-1. Press Play and start a room.
-2. Use the lobby Refresh button or enter a Relay code.
-3. Mark Ready.
-4. Start a wave as the host.
-5. Tap blue-green pads to buy turrets and tap existing turrets to upgrade or sell.
+Runtime Enemy and Tower objects are server-spawned NetworkObjects. Actual client gameplay Prefabs, lobby readiness-gated host start, and relay lobby player tracking should be integrated before release.
