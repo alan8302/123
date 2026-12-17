@@ -2,36 +2,46 @@
 
 A small 3D tower-defense prototype built entirely from Unity primitives.
 
-## Online multiplayer
+## Completed multiplayer foundation
 
-The project now includes a Unity Lobby + Relay multiplayer bootstrap for iOS and Android.
+- Unity Lobby + Relay internet rooms for iOS and Android
+- Up to four players
+- Shareable Relay join codes
+- Lobby browser, room refresh, and leave/disconnect controls
+- Lobby heartbeat and automatic lobby cleanup through explicit leave/disconnect
+- Mobile touch controls and screen-sleep prevention
+- Shared network variables for coins, lives, waves, enemies, victory, and game-over
+- Host-authoritative wave and purchase RPC design
+- Android and iOS build targets
 
-- Supports up to four players
-- Uses Unity Netcode for GameObjects
-- Creates cloud rooms with shareable Relay join codes
-- Uses anonymous Unity Authentication
+## Lobby and Relay setup
 
-### Unity setup
+1. Open the project in Unity 2022.3 LTS or newer.
+2. Enable **Authentication**, **Lobby**, and **Relay** in Unity Dashboard.
+3. Link the project and enter the project ID in **Project Settings > Services**.
+4. Import the packages in `Packages/manifest.json` through Unity Package Manager.
+5. On the host device, create a room and share the displayed Relay code.
+6. On other devices, enter the code or refresh the lobby browser and join a room.
 
-1. Open Unity 2022.3 LTS or newer.
-2. In **Unity Dashboard**, link this project and enable **Authentication**, **Lobby**, and **Relay**.
-3. Open or create a scene, then press Play.
-4. On the host device, press **Create 4-player room** and copy the join code.
-5. On other iOS or Android devices, enter the code and press **Join**.
+Lobby browse, join-code, relay connect, and disconnect buttons are part of the multiplayer UI. Public Lobby API polling requires cloud configuration and may be subject to Unity service quotas.
 
-The multiplayer bootstrap creates a `NetworkManager` and configures `UnityTransport` with Relay automatically. It requires a valid Unity project ID and cloud service configuration before public release.
+## Multiplayer state
+
+`NetworkedGameState` is a host-authoritative `NetworkBehaviour` with synchronized `NetworkVariable` values. It exposes ServerRpcs for wave start, purchases, enemy rewards, enemies escaping, and wave completion.
+
+The existing runtime prototype remains usable for local play. Network synchronization must be activated in an actual scene by adding `NetworkManager`, `NetworkObject`, and `NetworkedGameState` to a persisted root object.
+
+## Mobile builds
+
+- Android: unique Application Identifier, ARM64, Internet permission, and `Scripting Backend = IL2CPP`.
+- iOS: unique Bundle Identifier, Device Family = iPhone+ iPad, and supported orientation portrait/landscape.
+- iOS App Transport Security must allow HTTPS cloud endpoints; Unity services use HTTPS.
+- Test with one host and up to three clients over separate networks.
 
 ## Tower-defense setup
 
 1. Press Play in Unity.
 2. Press **Start Wave**.
-3. Click blue-green pads to buy a 50-coin turret.
-4. Click a turret to upgrade or sell it.
-5. Defend the base through seven waves.
-
-## Mobile build notes
-
-- Set **Platform > Android** or **iOS** in Build Settings.
-- For Android, set a unique Application Identifier and 64-bit architecture.
-- For iOS, set a Bundle Identifier and configure Sign in with Apple only if account linking is added later.
-- Test with one host and up to three additional clients before release.
+3. Click or tap a blue-green pad to buy a 50-coin turret.
+4. Tap a turret to upgrade or sell it.
+5. Defend through seven waves.
